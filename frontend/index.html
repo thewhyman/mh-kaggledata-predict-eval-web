@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mental Health Treatment Prediction</title>
+<style>
+/* ---------------------------------------------------------- reset / base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --clr-bg:          #0f1117;
+  --clr-card:        #1a1d26;
+  --clr-card-border: #2a2e3a;
+  --clr-input-bg:    #141620;
+  --clr-input-border:#2e3347;
+  --clr-text:        #e2e4ea;
+  --clr-text-dim:    #7a7f96;
+  --clr-accent:      #7c6aef;
+  --clr-accent-hover:#6b59d9;
+  --clr-yes:         #22c55e;
+  --clr-no:          #ef4444;
+  --clr-warning:     #f59e0b;
+  --radius:          10px;
+  --shadow:          0 4px 24px rgba(0,0,0,.35);
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: var(--clr-bg);
+  color: var(--clr-text);
+  min-height: 100vh;
+  line-height: 1.5;
+  padding: 32px 16px;
+}
+
+/* ---------------------------------------------------------- layout ─────── */
+.page-wrapper {
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+/* ---------------------------------------------------------- header ─────── */
+header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+header h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  margin-bottom: 6px;
+}
+header p {
+  color: var(--clr-text-dim);
+  font-size: .92rem;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+/* ---------------------------------------------------------- status badge ─ */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .78rem;
+  color: var(--clr-text-dim);
+  margin-bottom: 28px;
+  justify-content: center;
+}
+.status-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--clr-no);
+  transition: background .3s;
+}
+.status-dot.online { background: var(--clr-yes); }
+
+/* ---------------------------------------------------------- card ───────── */
+.card {
+  background: var(--clr-card);
+  border: 1px solid var(--clr-card-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 28px 28px 24px;
+  margin-bottom: 20px;
+}
+
+/* ---------------------------------------------------------- section title ─ */
+.section-title {
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--clr-accent);
+  font-weight: 600;
+  margin-bottom: 18px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--clr-card-border);
+}
+
+/* ---------------------------------------------------------- form grid ──── */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+/* ---------------------------------------------------------- field ──────── */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field label {
+  font-size: .82rem;
+  font-weight: 500;
+  color: var(--clr-text);
+}
+.field label .optional {
+  color: var(--clr-text-dim);
+  font-weight: 400;
+  font-size: .76rem;
+}
+
+.field select,
+.field input[type="number"],
+.field input[type="text"] {
+  background: var(--clr-input-bg);
+  border: 1px solid var(--clr-input-border);
+  border-radius: 6px;
+  color: var(--clr-text);
+  font-size: .88rem;
+  padding: 9px 12px;
+  outline: none;
+  transition: border-color .2s;
+  width: 100%;
+  -moz-appearance: textfield;
+}
+.field select:focus,
+.field input:focus {
+  border-color: var(--clr-accent);
+}
+/* hide number spinner */
+.field input[type="number"]::-webkit-inner-spin-button,
+.field input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+.field select option { background: var(--clr-card); }
+
+/* ---------------------------------------------------------- toggle ─────── */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.toggle-row label {
+  font-size: .82rem;
+  font-weight: 500;
+}
+.toggle {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+.toggle input {
+  opacity: 0;
+  width: 0; height: 0;
+}
+.toggle .slider {
+  position: absolute;
+  inset: 0;
+  background: #3a3f55;
+  border-radius: 24px;
+  cursor: pointer;
+  transition: .25s;
+}
+.toggle .slider::before {
+  content: '';
+  position: absolute;
+  height: 18px; width: 18px;
+  left: 3px; bottom: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: .25s;
+}
+.toggle input:checked + .slider { background: var(--clr-accent); }
+.toggle input:checked + .slider::before { transform: translateX(20px); }
+
+/* ---------------------------------------------------------- submit btn ─── */
+.btn-submit {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  background: var(--clr-accent);
+  color: #fff;
+  font-size: .95rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 24px;
+  transition: background .2s, transform .1s;
+  letter-spacing: .01em;
+}
+.btn-submit:hover { background: var(--clr-accent-hover); }
+.btn-submit:active { transform: scale(.985); }
+.btn-submit:disabled {
+  background: #3a3f55;
+  cursor: not-allowed;
+}
+
+/* ---------------------------------------------------------- spinner ────── */
+.spinner {
+  display: none;
+  width: 20px; height: 20px;
+  border: 3px solid rgba(255,255,255,.2);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .6s linear infinite;
+  margin: 0 auto;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------------------------------------------------------- result card ── */
+.result-card {
+  display: none;
+  background: var(--clr-card);
+  border: 1px solid var(--clr-card-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 28px;
+  text-align: center;
+}
+.result-card.visible { display: block; }
+
+.result-verdict {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.result-verdict.yes { color: var(--clr-warning); }
+.result-verdict.no  { color: var(--clr-yes); }
+
+.result-subtitle {
+  color: var(--clr-text-dim);
+  font-size: .88rem;
+  margin-bottom: 24px;
+}
+
+/* probability bar */
+.prob-container {
+  max-width: 340px;
+  margin: 0 auto 20px;
+}
+.prob-label-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: .78rem;
+  color: var(--clr-text-dim);
+  margin-bottom: 6px;
+}
+.prob-bar-track {
+  height: 12px;
+  background: #2a2e3a;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.prob-bar-fill {
+  height: 100%;
+  border-radius: 6px;
+  transition: width .6s cubic-bezier(.4,0,.2,1), background .4s;
+  width: 0%;
+}
+.prob-bar-fill.low    { background: var(--clr-yes); }
+.prob-bar-fill.mid    { background: var(--clr-warning); }
+.prob-bar-fill.high   { background: var(--clr-no); }
+
+.prob-number {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 12px 0 4px;
+}
+.prob-number .unit { font-size: 1rem; color: var(--clr-text-dim); font-weight: 400; }
+
+/* disclaimer */
+.disclaimer {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--clr-card-border);
+  font-size: .76rem;
+  color: var(--clr-text-dim);
+  line-height: 1.45;
+  text-align: left;
+}
+
+/* error toast */
+.toast {
+  display: none;
+  background: #3b1f1f;
+  border: 1px solid #6b2d2d;
+  color: #f87171;
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-size: .84rem;
+  margin-top: 16px;
+}
+.toast.visible { display: block; }
+
+/* ---------------------------------------------------------- responsive ─── */
+@media (max-width: 540px) {
+  .card { padding: 20px 18px; }
+  .form-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<!-- ──────────────────────────────── markup ──────────────────────────────── -->
+<div class="page-wrapper">
+
+  <header>
+    <h1>Mental Health Treatment Prediction</h1>
+    <p>Answer the questions below to get a model-based assessment. All fields are optional — unanswered questions are filled with dataset averages.</p>
+  </header>
+
+  <div class="status-badge">
+    <span class="status-dot" id="statusDot"></span>
+    <span id="statusText">Checking API…</span>
+  </div>
+
+  <!-- ── Demographics ── -->
+  <div class="card">
+    <div class="section-title">Demographics</div>
+    <div class="form-grid">
+
+      <div class="field">
+        <label>Age <span class="optional">(18–90)</span></label>
+        <input type="number" id="age" min="18" max="90" placeholder="e.g. 32" />
+      </div>
+
+      <div class="field">
+        <label>Gender</label>
+        <select id="gender">
+          <option value="">— Not specified —</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Non-Binary">Non-Binary</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Country you live in</label>
+        <select id="resident_country">
+          <option value="">— Not specified —</option>
+          <option value="United States of America">United States</option>
+          <option value="United Kingdom">United Kingdom</option>
+          <option value="Canada">Canada</option>
+          <option value="Germany">Germany</option>
+          <option value="Netherlands">Netherlands</option>
+          <option value="Australia">Australia</option>
+          <option value="France">France</option>
+          <option value="Belgium">Belgium</option>
+          <option value="Brazil">Brazil</option>
+          <option value="Denmark">Denmark</option>
+          <option value="Sweden">Sweden</option>
+          <option value="India">India</option>
+          <option value="Switzerland">Switzerland</option>
+          <option value="Ireland">Ireland</option>
+          <option value="Italy">Italy</option>
+          <option value="Finland">Finland</option>
+          <option value="New Zealand">New Zealand</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <!-- US state (resident) — shown only when US is selected -->
+      <div class="field" id="residentStateField" style="display:none;">
+        <label>US State / Territory</label>
+        <select id="resident_state">
+          <option value="">— Not specified —</option>
+        </select>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Workplace ── -->
+  <div class="card">
+    <div class="section-title">Workplace</div>
+    <div class="form-grid">
+
+      <div class="field">
+        <label>Company size</label>
+        <select id="company_size">
+          <option value="">— Not specified —</option>
+          <option value="1-25">1–25</option>
+          <option value="26-100">26–100</option>
+          <option value="101-500">101–500</option>
+          <option value="500+">500+</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Country you work in</label>
+        <select id="work_country">
+          <option value="">— Not specified —</option>
+          <option value="United States of America">United States</option>
+          <option value="United Kingdom">United Kingdom</option>
+          <option value="Canada">Canada</option>
+          <option value="Germany">Germany</option>
+          <option value="Netherlands">Netherlands</option>
+          <option value="Australia">Australia</option>
+          <option value="France">France</option>
+          <option value="Belgium">Belgium</option>
+          <option value="Brazil">Brazil</option>
+          <option value="Denmark">Denmark</option>
+          <option value="Sweden">Sweden</option>
+          <option value="India">India</option>
+          <option value="Switzerland">Switzerland</option>
+          <option value="Ireland">Ireland</option>
+          <option value="Finland">Finland</option>
+          <option value="New Zealand">New Zealand</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <!-- US state (work) -->
+      <div class="field" id="workStateField" style="display:none;">
+        <label>Work US State / Territory</label>
+        <select id="work_state">
+          <option value="">— Not specified —</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Work position</label>
+        <select id="work_position">
+          <option value="">— Not specified —</option>
+          <option value="Back-end Developer">Back-end Developer</option>
+          <option value="Front-end Developer">Front-end Developer</option>
+          <option value="DevOps/SysAdmin">DevOps / SysAdmin</option>
+          <option value="Designer">Designer</option>
+          <option value="Support">Support</option>
+          <option value="Supervisor/Team Lead">Supervisor / Team Lead</option>
+          <option value="Executive Leadership">Executive Leadership</option>
+          <option value="Sales">Sales</option>
+          <option value="HR">HR</option>
+          <option value="Dev Evangelist/Advocate">Dev Evangelist / Advocate</option>
+          <option value="One-person shop">One-person shop</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Work remotely?</label>
+        <select id="work_remote">
+          <option value="">— Not specified —</option>
+          <option value="Never">Never</option>
+          <option value="Sometimes">Sometimes</option>
+          <option value="Always">Always</option>
+        </select>
+      </div>
+
+    </div>
+
+    <!-- toggles row -->
+    <div style="margin-top:20px; display:flex; flex-wrap:wrap; gap:24px;">
+      <div class="toggle-row">
+        <label>Self-employed?</label>
+        <label class="toggle"><input type="checkbox" id="self_employed" /><span class="slider"></span></label>
+      </div>
+      <div class="toggle-row">
+        <label>Tech company?</label>
+        <label class="toggle"><input type="checkbox" id="tech_company" /><span class="slider"></span></label>
+      </div>
+      <div class="toggle-row">
+        <label>Previous employers?</label>
+        <label class="toggle"><input type="checkbox" id="previous_employers" /><span class="slider"></span></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Employer Mental-Health Support ── -->
+  <div class="card">
+    <div class="section-title">Employer Mental-Health Support</div>
+    <div class="form-grid">
+
+      <div class="field">
+        <label>MH benefits provided?</label>
+        <select id="mh_benefits">
+          <option value="">— Not specified —</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+          <option value="Not eligible for coverage / N/A">Not eligible / N/A</option>
+          <option value="I don't know">I don't know</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Know MH care options?</label>
+        <select id="mh_options_known">
+          <option value="">— Not specified —</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+          <option value="I am not sure">Not sure</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Employer discussed MH?</label>
+        <select id="mh_discussed">
+          <option value="">— Not specified —</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+          <option value="I don't know">I don't know</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>MH resources offered?</label>
+        <select id="mh_resources">
+          <option value="">— Not specified —</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+          <option value="I don't know">I don't know</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Anonymity protected?</label>
+        <select id="mh_anonymity">
+          <option value="">— Not specified —</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+          <option value="I don't know">I don't know</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Medical leave ease</label>
+        <select id="mh_medical_leave">
+          <option value="">— Not specified —</option>
+          <option value="Very easy">Very easy</option>
+          <option value="Somewhat easy">Somewhat easy</option>
+          <option value="Neither easy nor difficult">Neutral</option>
+          <option value="Somewhat difficult">Somewhat difficult</option>
+          <option value="Very difficult">Very difficult</option>
+          <option value="I don't know">I don't know</option>
+        </select>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Workplace Attitudes ── -->
+  <div class="card">
+    <div class="section-title">Workplace Attitudes</div>
+    <div class="form-grid">
+
+      <div class="field">
+        <label>Neg. consequences (MH, employer)?</label>
+        <select id="mh_neg_consequences_employer">
+          <option value="">— Not specified —</option>
+          <option value="Yes">Yes</option>
+          <option value="Maybe">Maybe</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Neg. consequences (physical, employer)?</label>
+        <select id="ph_neg_consequences_employer">
+          <option value="">— Not specified —</option>
+          <option value="Yes">Yes</option>
+          <option value="Maybe">Maybe</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Comfortable talking to coworkers?</label>
+        <select id="mh_comfortable_coworkers">
+          <option value="">— Not specified —</option>
+          <option value="Yes">Yes</option>
+          <option value="Maybe">Maybe</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Comfortable talking to supervisor?</label>
+        <select id="mh_comfortable_supervisor">
+          <option value="">— Not specified —</option>
+          <option value="Yes">Yes</option>
+          <option value="Maybe">Maybe</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Employer takes MH as seriously as physical?</label>
+        <select id="mh_as_serious_as_ph">
+          <option value="">— Not specified —</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+          <option value="I don't know">I don't know</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Observed neg. consequences for others?</label>
+        <select id="mh_observed_neg_consequences">
+          <option value="">— Not specified —</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Unsupportive response observed/experienced?</label>
+        <select id="mh_unsupportive_response">
+          <option value="">— Not specified —</option>
+          <option value="Yes, I experienced">Yes – experienced</option>
+          <option value="Yes, I observed">Yes – observed</option>
+          <option value="Maybe/Not sure">Maybe / Not sure</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Interview & Career ── -->
+  <div class="card">
+    <div class="section-title">Interview & Career Perception</div>
+    <div class="form-grid">
+
+      <div class="field">
+        <label>Bring up physical issue in interview?</label>
+        <select id="ph_interview">
+          <option value="">— Not specified —</option>
+          <option value="Yes">Yes</option>
+          <option value="Maybe">Maybe</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Bring up MH issue in interview?</label>
+        <select id="mh_interview">
+          <option value="">— Not specified —</option>
+          <option value="Yes">Yes</option>
+          <option value="Maybe">Maybe</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Would MH label hurt your career?</label>
+        <select id="mh_career_hurt">
+          <option value="">— Not specified —</option>
+          <option value="Yes, it has">Yes – it has</option>
+          <option value="Yes, I think it would">Yes – I think it would</option>
+          <option value="Maybe">Maybe</option>
+          <option value="No, it has not">No – it has not</option>
+          <option value="No, I don't think it would">No – I don't think so</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Would coworkers view you negatively?</label>
+        <select id="mh_viewed_negatively">
+          <option value="">— Not specified —</option>
+          <option value="Yes, they do">Yes – they do</option>
+          <option value="Yes, I think they would">Yes – I think they would</option>
+          <option value="Maybe">Maybe</option>
+          <option value="No, they do not">No – they do not</option>
+          <option value="No, I don't think they would">No – I don't think so</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Willingness to share with friends/family</label>
+        <select id="mh_share_friends_family">
+          <option value="">— Not specified —</option>
+          <option value="Very open">Very open</option>
+          <option value="Somewhat open">Somewhat open</option>
+          <option value="Neutral">Neutral</option>
+          <option value="Somewhat not open">Somewhat not open</option>
+          <option value="Not open at all">Not open at all</option>
+          <option value="Not applicable to me (I do not have a mental illness)">N/A</option>
+        </select>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Personal Mental Health ── -->
+  <div class="card">
+    <div class="section-title">Personal Mental Health</div>
+    <div class="form-grid">
+
+      <div class="field">
+        <label>Family history of mental illness?</label>
+        <select id="mh_family_history">
+          <option value="">— Not specified —</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+          <option value="I don't know">I don't know</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>MH disorder in the past?</label>
+        <select id="mh_past">
+          <option value="">— Not specified —</option>
+          <option value="Yes">Yes</option>
+          <option value="Maybe">Maybe</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Currently have a MH disorder?</label>
+        <select id="mh_current">
+          <option value="">— Not specified —</option>
+          <option value="Yes">Yes</option>
+          <option value="Maybe">Maybe</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Professionally diagnosed?</label>
+        <select id="mh_diagnosed">
+          <option value="">— Not specified —</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Work interference (when treated)</label>
+        <select id="mh_interfere_treated">
+          <option value="">— Not specified —</option>
+          <option value="Never">Never</option>
+          <option value="Rarely">Rarely</option>
+          <option value="Sometimes">Sometimes</option>
+          <option value="Often">Often</option>
+          <option value="Not applicable to me">N/A</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Work interference (when NOT treated)</label>
+        <select id="mh_interfere_not_treated">
+          <option value="">— Not specified —</option>
+          <option value="Never">Never</option>
+          <option value="Rarely">Rarely</option>
+          <option value="Sometimes">Sometimes</option>
+          <option value="Often">Often</option>
+          <option value="Not applicable to me">N/A</option>
+        </select>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Submit ── -->
+  <button class="btn-submit" id="submitBtn">Predict</button>
+  <div class="spinner" id="spinner"></div>
+  <div class="toast" id="toast"></div>
+
+  <!-- ── Result ── -->
+  <div class="result-card" id="resultCard" style="margin-top:24px;">
+    <div class="result-verdict" id="resultVerdict">—</div>
+    <div class="result-subtitle" id="resultSubtitle">—</div>
+
+    <div class="prob-container">
+      <div class="prob-label-row">
+        <span>Low risk</span>
+        <span>High risk</span>
+      </div>
+      <div class="prob-bar-track">
+        <div class="prob-bar-fill" id="probBarFill"></div>
+      </div>
+    </div>
+
+    <div class="prob-number" id="probNumber">0 <span class="unit">%</span></div>
+
+    <div class="disclaimer">
+      This tool is a <strong>research prototype</strong> trained on the OSMI Mental Health in Tech 2016
+      survey. It is <em>not</em> a clinical assessment and must not be used as a substitute for
+      professional medical advice. If you are experiencing mental health difficulties, please reach
+      out to a qualified healthcare provider or contact a support helpline.
+    </div>
+  </div>
+
+</div><!-- /page-wrapper -->
+
+<!-- ──────────────────────────────── JS ──────────────────────────────────── -->
+<script>
+(function () {
+  "use strict";
+
+  // ---------------------------------------------------------- config ────────
+  const API_BASE = "";
+
+  // US states shared list
+  const US_STATES = [
+    "Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut",
+    "Delaware","District of Columbia","Florida","Georgia","Hawaii","Idaho","Illinois",
+    "Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts",
+    "Michigan","Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada",
+    "New Hampshire","New Jersey","New Mexico","New York","North Carolina","North Dakota",
+    "Ohio","Oklahoma","Oregon","Pennsylvania","Rhode Island","South Carolina",
+    "South Dakota","Tennessee","Texas","Utah","Vermont","Virginia","Washington",
+    "West Virginia","Wisconsin","Wyoming"
+  ];
+
+  // ---------------------------------------------------------- DOM refs ──────
+  const statusDot   = document.getElementById("statusDot");
+  const statusText  = document.getElementById("statusText");
+  const submitBtn   = document.getElementById("submitBtn");
+  const spinner     = document.getElementById("spinner");
+  const toast       = document.getElementById("toast");
+  const resultCard  = document.getElementById("resultCard");
+  const resultVerdict   = document.getElementById("resultVerdict");
+  const resultSubtitle  = document.getElementById("resultSubtitle");
+  const probBarFill     = document.getElementById("probBarFill");
+  const probNumber      = document.getElementById("probNumber");
+
+  // state-select containers
+  const residentCountryEl = document.getElementById("resident_country");
+  const workCountryEl     = document.getElementById("work_country");
+  const residentStateField = document.getElementById("residentStateField");
+  const workStateField     = document.getElementById("workStateField");
+  const residentStateEl    = document.getElementById("resident_state");
+  const workStateEl        = document.getElementById("work_state");
+
+  // ---------------------------------------------------------- populate states
+  function populateStates (selectEl) {
+    US_STATES.forEach(function (s) {
+      const opt = document.createElement("option");
+      opt.value = s;
+      opt.textContent = s;
+      selectEl.appendChild(opt);
+    });
+  }
+  populateStates(residentStateEl);
+  populateStates(workStateEl);
+
+  // ---------------------------------------------------------- toggle states
+  function toggleStateField (countryEl, stateField) {
+    stateField.style.display = (countryEl.value === "United States of America") ? "flex" : "none";
+  }
+  residentCountryEl.addEventListener("change", function () {
+    toggleStateField(residentCountryEl, residentStateField);
+    if (residentCountryEl.value !== "United States of America") residentStateEl.value = "";
+  });
+  workCountryEl.addEventListener("change", function () {
+    toggleStateField(workCountryEl, workStateField);
+    if (workCountryEl.value !== "United States of America") workStateEl.value = "";
+  });
+
+  // ---------------------------------------------------------- health check ──
+  let apiAlive = false;
+  async function checkHealth () {
+    try {
+      const res = await fetch(API_BASE + "/health", { signal: AbortSignal.timeout(4000) });
+      if (res.ok) {
+        apiAlive = true;
+        statusDot.classList.add("online");
+        statusText.textContent = "API is online";
+        return;
+      }
+    } catch (_) { /* fall through */ }
+    apiAlive = false;
+    statusDot.classList.remove("online");
+    statusText.textContent = "API is offline – start the server first";
+    submitBtn.disabled = true;
+  }
+  checkHealth();
+  setInterval(checkHealth, 5000); // poll every 5 s
+
+  // ---------------------------------------------------------- helpers ───────
+  function showToast (msg) {
+    toast.textContent = msg;
+    toast.classList.add("visible");
+  }
+  function hideToast () { toast.classList.remove("visible"); }
+
+  // Read a <select> — return null when placeholder selected
+  function selVal (id) {
+    const v = document.getElementById(id).value;
+    return v === "" ? null : v;
+  }
+  // Read a checkbox as 1 / 0 / null  (null if untouched — we can't distinguish untouched from unchecked for toggles,
+  // so we always send 0 or 1 for the three boolean toggles)
+  function togVal (id) {
+    return document.getElementById(id).checked ? 1 : 0;
+  }
+
+  // ---------------------------------------------------------- build payload ─
+  function buildPayload () {
+    const ageRaw = document.getElementById("age").value.trim();
+    const age = ageRaw === "" ? null : parseInt(ageRaw, 10);
+
+    return {
+      age,
+      gender:                          selVal("gender"),
+      self_employed:                   togVal("self_employed"),
+      company_size:                    selVal("company_size"),
+      tech_company:                    togVal("tech_company"),
+      mh_benefits:                     selVal("mh_benefits"),
+      mh_options_known:                selVal("mh_options_known"),
+      mh_discussed:                    selVal("mh_discussed"),
+      mh_resources:                    selVal("mh_resources"),
+      mh_anonymity:                    selVal("mh_anonymity"),
+      mh_medical_leave:                selVal("mh_medical_leave"),
+      mh_neg_consequences_employer:    selVal("mh_neg_consequences_employer"),
+      ph_neg_consequences_employer:    selVal("ph_neg_consequences_employer"),
+      mh_comfortable_coworkers:        selVal("mh_comfortable_coworkers"),
+      mh_comfortable_supervisor:       selVal("mh_comfortable_supervisor"),
+      mh_as_serious_as_ph:             selVal("mh_as_serious_as_ph"),
+      mh_observed_neg_consequences:    selVal("mh_observed_neg_consequences"),
+      previous_employers:              togVal("previous_employers"),
+      ph_interview:                    selVal("ph_interview"),
+      mh_interview:                    selVal("mh_interview"),
+      mh_career_hurt:                  selVal("mh_career_hurt"),
+      mh_viewed_negatively:            selVal("mh_viewed_negatively"),
+      mh_share_friends_family:         selVal("mh_share_friends_family"),
+      mh_unsupportive_response:        selVal("mh_unsupportive_response"),
+      mh_family_history:               selVal("mh_family_history"),
+      mh_past:                         selVal("mh_past"),
+      mh_current:                      selVal("mh_current"),
+      mh_diagnosed:                    selVal("mh_diagnosed"),
+      mh_interfere_treated:            selVal("mh_interfere_treated"),
+      mh_interfere_not_treated:        selVal("mh_interfere_not_treated"),
+      work_remote:                     selVal("work_remote"),
+      work_country:                    selVal("work_country"),
+      resident_country:                selVal("resident_country"),
+      work_state:                      selVal("work_state"),
+      resident_state:                  selVal("resident_state"),
+      work_position:                   selVal("work_position"),
+    };
+  }
+
+  // ---------------------------------------------------------- render result ─
+  function renderResult (data) {
+    const pct   = Math.round(data.probability * 100);
+    const isYes = data.treatment_needed;
+
+    resultVerdict.textContent = isYes ? "Treatment may be beneficial" : "Low likelihood of needing treatment";
+    resultVerdict.className   = "result-verdict " + (isYes ? "yes" : "no");
+    resultSubtitle.textContent = "Model confidence: " + (pct) + " %";
+
+    // bar
+    probBarFill.style.width  = pct + "%";
+    probBarFill.className    = "prob-bar-fill " + (pct < 40 ? "low" : pct < 60 ? "mid" : "high");
+
+    // number
+    probNumber.innerHTML = pct + ' <span class="unit">%</span>';
+
+    resultCard.classList.add("visible");
+    // smooth scroll to result
+    resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  // ---------------------------------------------------------- submit ───────
+  submitBtn.addEventListener("click", async function () {
+    if (!apiAlive) {
+      showToast("The prediction API is not reachable. Please start the server:\n  uvicorn src.app:app --host 0.0.0.0 --port 8000 --reload");
+      return;
+    }
+    hideToast();
+
+    // validate age if provided
+    const ageInput = document.getElementById("age");
+    const ageVal   = ageInput.value.trim();
+    if (ageVal !== "") {
+      const n = parseInt(ageVal, 10);
+      if (isNaN(n) || n < 18 || n > 90) {
+        showToast("Age must be between 18 and 90.");
+        ageInput.focus();
+        return;
+      }
+    }
+
+    // show spinner, hide result & toast
+    spinner.style.display = "block";
+    submitBtn.disabled = true;
+    resultCard.classList.remove("visible");
+
+    try {
+      const payload = buildPayload();
+      // strip out keys whose value is null (optional; the API handles null fine, but keeps the body tidy)
+      const body = {};
+      for (const [k, v] of Object.entries(payload)) {
+        if (v !== null) body[k] = v;
+      }
+
+      const res = await fetch(API_BASE + "/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+      if (!res.ok) {
+        const detail = await res.text();
+        showToast("API error (" + res.status + "): " + detail);
+        return;
+      }
+
+      const data = await res.json();
+      renderResult(data);
+
+    } catch (err) {
+      showToast("Network error – " + err.message);
+    } finally {
+      spinner.style.display = "none";
+      submitBtn.disabled    = !apiAlive;
+    }
+  });
+
+})();
+</script>
+</body>
+</html>
